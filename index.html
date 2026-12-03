@@ -75,6 +75,10 @@
   td.center{text-align:center;white-space:nowrap}
   tr.totrow td{background:var(--mea-green-l)!important;border-top:2px solid var(--mea-green);color:var(--mea-green-d)}
   th small{font-weight:400;opacity:.85}
+  thead th.wcol{background:#0a4a75}
+  td.wcell{background:rgba(227,161,42,.10)}
+  .mtbl td.wcell{background:rgba(227,161,42,.12)}
+  table{min-width:900px}
   .mini{height:8px;border-radius:5px;background:#eef2f0;overflow:hidden;min-width:110px;position:relative}
   .mini i{display:block;height:100%}
   .mini .tk{position:absolute;top:-2px;width:2px;height:12px;background:var(--mea-gold-d)}
@@ -191,8 +195,10 @@ const APP_HTML=`
       <table id="actTbl"><thead><tr>
         <th style="width:42px">ลำดับ</th><th>กิจกรรม</th><th style="width:130px">ผู้รับผิดชอบ</th>
         <th class="center" style="width:56px">น้ำหนัก</th>
-        <th class="center" style="width:96px">เป้าหมายเดือนนี้<br><small>(ถ่วงน้ำหนัก)</small></th>
-        <th class="center" style="width:96px">ผลจริง<br><small>(ถ่วงน้ำหนัก)</small></th>
+        <th class="center" style="width:72px">เป้าหมาย<br>เดือนนี้ (%)</th>
+        <th class="center" style="width:68px">ผลจริง (%)</th>
+        <th class="center wcol" style="width:92px">เป้าหมาย<br><small>ถัวเฉลี่ยถ่วงน้ำหนัก</small></th>
+        <th class="center wcol" style="width:92px">ผลจริง<br><small>ถัวเฉลี่ยถ่วงน้ำหนัก</small></th>
         <th style="width:200px">ความคืบหน้า / สถานะ</th>
       </tr></thead><tbody></tbody></table>
     </div>
@@ -270,7 +276,7 @@ function renderTable(){
     tr.className='actrow';tr.title='คลิกเพื่อดูผลการดำเนินงานรายเดือน';
     tr.innerHTML=`<td class="center">${a.id}</td><td>${a.name} <span class="more">▸ รายละเอียด</span></td>
       <td><span class="w">${a.unit}</span></td>
-      <td class="center">${a.w}</td><td class="center">${wv(a,'t',curMonth).toFixed(2)}<div class="w">(${t}%)</div></td><td class="center"><b>${wv(a,'a',curMonth).toFixed(2)}</b><div class="w">(${av}%)</div></td>
+      <td class="center">${a.w}</td><td class="center">${t}%</td><td class="center">${av}%</td><td class="center wcell">${wv(a,'t',curMonth).toFixed(2)}</td><td class="center wcell"><b>${wv(a,'a',curMonth).toFixed(2)}</b></td>
       <td><div style="display:flex;align-items:center;gap:8px">
         <div class="mini"><i style="width:${Math.min(av,100)}%;background:${C[st]}"></i><div class="tk" style="left:${Math.min(t,100)}%"></div></div>
         <span class="stat" style="background:${C[st]}">${stLabel(st)}</span></div></td>`;
@@ -280,7 +286,7 @@ function renderTable(){
   const sw=rows.reduce((s,a)=>s+(+a.w||0),0),st_=rows.reduce((s,a)=>s+wv(a,'t',curMonth),0),sa=rows.reduce((s,a)=>s+wv(a,'a',curMonth),0);
   const ft=document.createElement('tr');ft.className='totrow';
   ft.innerHTML=`<td></td><td><b>${curFilter?'รวมเฉพาะกิจกรรมที่กรอง':'รวมทั้งแผน (ถัวเฉลี่ยถ่วงน้ำหนัก)'}</b></td><td></td>
-    <td class="center"><b>${r2(sw)}</b></td><td class="center"><b>${r2(st_).toFixed(2)}%</b></td><td class="center"><b>${r2(sa).toFixed(2)}%</b></td>
+    <td class="center"><b>${r2(sw)}</b></td><td class="center">–</td><td class="center">–</td><td class="center wcell"><b>${r2(st_).toFixed(2)}%</b></td><td class="center wcell"><b>${r2(sa).toFixed(2)}%</b></td>
     <td><span class="stat" style="background:${C[statusOf(r2(st_),r2(sa))]}">${stLabel(statusOf(r2(st_),r2(sa)))}</span></td>`;
   tb.appendChild(ft);
 }
@@ -294,8 +300,9 @@ function openModal(aid){
     const t=a.t[i],av=(a.a&&a.a[i])||0,st=statusOf(t,av);
     const note=(a.notes&&a.notes[i])||'';const onlyFuture=i>curMonth;
     rows+=`<tr class="${i===curMonth?'curm':''} ${onlyFuture?'future':''}">
-      <td class="mcell">${MONTHS[i]}</td><td class="center">${wv(a,'t',i).toFixed(2)} <span class="w">(${t}%)</span></td>
-      <td class="center"><span class="dotst" style="background:${C[st]}"></span>${wv(a,'a',i).toFixed(2)} <span class="w">(${av}%)</span></td>
+      <td class="mcell">${MONTHS[i]}</td><td class="center">${t}%</td>
+      <td class="center"><span class="dotst" style="background:${C[st]}"></span>${av}%</td>
+      <td class="center wcell">${wv(a,'t',i).toFixed(2)}</td><td class="center wcell"><b>${wv(a,'a',i).toFixed(2)}</b></td>
       <td class="ncell">${note?note.replace(/</g,'&lt;'):'<span class="empty">— ยังไม่มีบันทึก —</span>'}</td></tr>`;
   }
   body.innerHTML=`
@@ -306,7 +313,7 @@ function openModal(aid){
       ${a.out?`<div class="mout">ผลผลิต/ผลลัพธ์ ณ สิ้นปี: ${a.out.replace(/</g,'&lt;')}</div>`:''}
     </div>
     <div class="mtblwrap"><table class="mtbl">
-      <thead><tr><th>เดือน</th><th class="center">เป้าหมาย (ถ่วงน้ำหนัก)</th><th class="center">ผลจริง (ถ่วงน้ำหนัก)</th><th>สิ่งที่ดำเนินการ (รายไตรมาส)</th></tr></thead>
+      <thead><tr><th>เดือน</th><th class="center">เป้าหมาย (%)</th><th class="center">ผลจริง (%)</th><th class="center">เป้าหมาย<br><small>ถ่วงน้ำหนัก</small></th><th class="center">ผลจริง<br><small>ถ่วงน้ำหนัก</small></th><th>สิ่งที่ดำเนินการ (รายไตรมาส)</th></tr></thead>
       <tbody>${rows}</tbody></table></div>
     <div class="mfoot">แถวไฮไลต์ = เดือนปัจจุบัน (${MONTHS[curMonth]}) · เดือนสีจาง = ยังไม่ถึงกำหนด · บันทึก "สิ่งที่ดำเนินการ" สรุปรายไตรมาส (แสดงที่เดือนสุดท้ายของไตรมาส)</div>`;
   m.classList.add('show');
