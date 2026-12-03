@@ -109,20 +109,20 @@
   td.center{text-align:center;white-space:nowrap}
   tr.totrow td{background:var(--mea-green-l)!important;border-top:2px solid var(--mea-green);color:var(--mea-green-d)}
   th small{font-weight:400;opacity:.85}
-  /* มุมมองผู้บริหาร: ตัวอักษรใหญ่ อ่านชัด */
-  #actTbl{font-size:16px;min-width:680px}
-  #actTbl thead th{font-size:16px;padding:14px 16px}
-  #actTbl tbody td{padding:16px 16px;line-height:1.55;vertical-align:middle}
-  #actTbl .aid{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:var(--mea-green-l);color:var(--mea-green-d);font-weight:800;font-size:17px}
-  #actTbl .aname{font-size:19px;font-weight:700;color:var(--ink);line-height:1.45}
-  #actTbl .asub{margin:6px 0 4px 20px;padding:0;font-size:15.5px;color:#3d4b55;line-height:1.55}
-  #actTbl .asub li{margin:2px 0}
-  #actTbl .aunit{font-size:16px;font-weight:600;color:var(--mea-green-d)}
-  #actTbl .actrow .more{font-size:13.5px;display:inline-block;margin-top:4px}
-  #actTbl .stat{font-size:15px;padding:5px 14px;border-radius:9px;white-space:nowrap}
-  #actTbl .mini{height:14px;min-width:150px;flex:1;border-radius:8px}
-  #actTbl .mini .tk{height:18px;top:-2px}
-  .filterbar{font-size:15px}
+  /* มุมมองผู้บริหาร: ขนาดพอดี อ่านชัด สมดุล */
+  #actTbl{font-size:14.5px;min-width:640px}
+  #actTbl thead th{font-size:14px;padding:11px 14px}
+  #actTbl tbody td{padding:12px 14px;line-height:1.5;vertical-align:middle}
+  #actTbl .aid{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:var(--mea-green-l);color:var(--mea-green-d);font-weight:800;font-size:14px}
+  #actTbl .aname{font-size:16px;font-weight:700;color:var(--ink);line-height:1.45}
+  #actTbl .asub{margin:4px 0 2px 18px;padding:0;font-size:13.5px;color:#4a5963;line-height:1.5}
+  #actTbl .asub li{margin:1px 0}
+  #actTbl .aunit{font-size:14px;font-weight:600;color:var(--mea-green-d)}
+  #actTbl .actrow .more{font-size:12px;display:inline-block;margin-top:3px}
+  #actTbl .stat{font-size:13px;padding:3px 11px;border-radius:8px;white-space:nowrap}
+  #actTbl .mini{height:10px;min-width:120px;flex:1;border-radius:6px}
+  #actTbl .mini .tk{height:14px;top:-2px}
+  .filterbar{font-size:14px}
   thead th.wcol{background:#0a4a75}
   td.wcell{background:rgba(227,161,42,.10)}
   .mtbl td.wcell{background:rgba(227,161,42,.12)}
@@ -242,8 +242,8 @@ const APP_HTML=`
     <div class="filterbar" id="filterbar"></div>
     <div class="tablewrap">
       <table id="actTbl"><thead><tr>
-        <th class="center" style="width:64px">ลำดับ</th><th>กิจกรรม</th><th style="width:190px">ผู้รับผิดชอบ</th>
-        <th style="width:300px">ความคืบหน้า / สถานะ</th>
+        <th class="center" style="width:58px">ลำดับ</th><th>กิจกรรม</th><th style="width:160px">ผู้รับผิดชอบ</th>
+        <th style="width:240px">ความคืบหน้า / สถานะ</th>
       </tr></thead><tbody></tbody></table>
     </div>
     <div class="legend">
