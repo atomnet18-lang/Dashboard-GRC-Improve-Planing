@@ -109,6 +109,22 @@
   td.center{text-align:center;white-space:nowrap}
   tr.totrow td{background:var(--mea-green-l)!important;border-top:2px solid var(--mea-green);color:var(--mea-green-d)}
   th small{font-weight:400;opacity:.85}
+  /* มุมมองผู้บริหาร: ซ่อนคอลัมน์ตัวเลข (น้ำหนัก, %, ถ่วงน้ำหนัก) + ตัวอักษรใหญ่ */
+  #actTbl:not(.detail) th:nth-child(n+4):nth-child(-n+8),#actTbl:not(.detail) td:nth-child(n+4):nth-child(-n+8){display:none}
+  #actTbl:not(.detail){min-width:640px}
+  #actTbl{font-size:16px}
+  #actTbl thead th{font-size:15px;padding:13px 14px}
+  #actTbl tbody td{padding:14px 14px;line-height:1.55}
+  #actTbl td .w{font-size:14px}
+  #actTbl .actrow .more{font-size:13px}
+  #actTbl .stat{font-size:14px;padding:4px 12px;border-radius:8px}
+  #actTbl .mini{height:12px;min-width:150px;border-radius:7px}
+  #actTbl .mini .tk{height:16px;top:-2px}
+  #actTbl:not(.detail) th:last-child{width:300px!important}
+  #actTbl.detail{font-size:15px}
+  .dtoggle{margin-left:12px;background:var(--mea-green-l);color:var(--mea-green-d);border:1px solid var(--line);border-radius:8px;padding:4px 12px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit}
+  .dtoggle:hover{background:#d5e5f2}
+  .filterbar{font-size:14px;display:flex;align-items:center;flex-wrap:wrap;gap:4px}
   thead th.wcol{background:#0a4a75}
   td.wcell{background:rgba(227,161,42,.10)}
   .mtbl td.wcell{background:rgba(227,161,42,.12)}
@@ -330,10 +346,12 @@ function renderTable(){
   const rows=DATA.acts.filter(a=>!curFilter||actStatus(a)===curFilter);
   fb.innerHTML=curFilter?`กำลังกรอง: <b>${kpiLabel(curFilter)}</b> (${rows.length} กิจกรรม)<span class="clearf" onclick="clearFilter()">ล้างตัวกรอง ✕</span>`
     :`แสดงทั้งหมด <b>${rows.length}</b> กิจกรรม`;
+  fb.innerHTML+=`<button type="button" class="dtoggle" onclick="toggleDetail()">${showDetail?'ซ่อนตัวเลขละเอียด ▴':'แสดงตัวเลขละเอียด ▾'}</button>`;
+  const tbl=document.getElementById('actTbl');if(tbl&&tbl.classList)tbl.classList.toggle('detail',showDetail);
   rows.forEach(a=>{
     const t=a.t[curMonth],av=(a.a&&a.a[curMonth])||0,st=actStatus(a);
     const tr=document.createElement('tr');
-    tr.className='actrow';tr.title='คลิกเพื่อดูผลการดำเนินงานรายเดือน';
+    tr.className='actrow';
     tr.innerHTML=`<td class="center">${a.id}</td><td>${a.name} <span class="more">▸ รายละเอียด</span></td>
       <td><span class="w">${a.unit}</span></td>
       <td class="center">${a.w}</td><td class="center">${t}%</td><td class="center">${av}%</td><td class="center wcell">${wv(a,'t',curMonth).toFixed(2)}</td><td class="center wcell"><b>${wv(a,'a',curMonth).toFixed(2)}</b></td>
@@ -350,6 +368,8 @@ function renderTable(){
     <td><span class="stat" style="background:${C[statusOf(r2(st_),r2(sa))]}">${stLabel(statusOf(r2(st_),r2(sa)))}</span></td>`;
   tb.appendChild(ft);
 }
+let showDetail=false;
+function toggleDetail(){showDetail=!showDetail;renderTable();}
 function clearFilter(){curFilter=null;renderKpis();renderTable();}
 
 function openModal(aid){
