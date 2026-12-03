@@ -73,6 +73,8 @@
   tbody tr:nth-child(even){background:#fafcfb}
   tbody tr:hover{background:var(--mea-green-l)}
   td.center{text-align:center;white-space:nowrap}
+  tr.totrow td{background:var(--mea-green-l)!important;border-top:2px solid var(--mea-green);color:var(--mea-green-d)}
+  th small{font-weight:400;opacity:.85}
   .mini{height:8px;border-radius:5px;background:#eef2f0;overflow:hidden;min-width:110px;position:relative}
   .mini i{display:block;height:100%}
   .mini .tk{position:absolute;top:-2px;width:2px;height:12px;background:var(--mea-gold-d)}
@@ -160,6 +162,11 @@
 let DATA=null;
 const MONTHS=["ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."];
 const C={ok:'#2e9e5b',warn:'#e0a526',bad:'#d9534f',idle:'#9aa6a1'};
+/* ถัวเฉลี่ยถ่วงน้ำหนัก: ค่าของกิจกรรม = น้ำหนัก × ร้อยละ ÷ น้ำหนักรวม  · ผลรวมทุกกิจกรรม = ร้อยละสะสมของทั้งแผน */
+const r2=x=>Math.round(x*100)/100;
+function TW(){return DATA.acts.reduce((s,a)=>s+(+a.w||0),0)||1;}
+function wv(a,k,m){return r2((+a.w||0)*((a[k]&&a[k][m])||0)/TW());}
+function cumW(k,m){return r2(DATA.acts.reduce((s,a)=>s+(+a.w||0)*((a[k]&&a[k][m])||0),0)/TW());}
 let curMonth=5,curFilter=null,trendChart,statusChart;
 
 const APP_HTML=`
@@ -184,8 +191,8 @@ const APP_HTML=`
       <table id="actTbl"><thead><tr>
         <th style="width:42px">ลำดับ</th><th>กิจกรรม</th><th style="width:130px">ผู้รับผิดชอบ</th>
         <th class="center" style="width:56px">น้ำหนัก</th>
-        <th class="center" style="width:74px">เป้าหมาย<br>เดือนนี้</th>
-        <th class="center" style="width:70px">ผลจริง</th>
+        <th class="center" style="width:96px">เป้าหมายเดือนนี้<br><small>(ถ่วงน้ำหนัก)</small></th>
+        <th class="center" style="width:96px">ผลจริง<br><small>(ถ่วงน้ำหนัก)</small></th>
         <th style="width:200px">ความคืบหน้า / สถานะ</th>
       </tr></thead><tbody></tbody></table>
     </div>
@@ -206,11 +213,11 @@ function actStatus(a){return statusOf(a.t[curMonth],(a.a&&a.a[curMonth])||0);}
 function counts(){const c={ok:0,warn:0,bad:0,idle:0};DATA.acts.forEach(a=>c[actStatus(a)]++);return c;}
 
 function renderHero(){
-  const tgt=DATA.cumT[curMonth],act=DATA.cumA[curMonth],st=statusOf(tgt,act);
+  const tgt=cumW('t',curMonth),act=cumW('a',curMonth),st=statusOf(tgt,act);
   document.getElementById('hero').innerHTML=`
     <div class="htxt">
       <div class="hlabel">ภาพรวมทั้งแผน — ${DATA.planTitle}</div>
-      <div class="hbig"><b>${act}%</b><span>ผลจริงสะสม / เป้าหมายสะสม ${tgt}% (ณ ${MONTHS[curMonth]} 2569)</span>
+      <div class="hbig"><b>${act}%</b><span>ผลจริงสะสม / เป้าหมายสะสม ${tgt}% (ถัวเฉลี่ยถ่วงน้ำหนัก ณ ${MONTHS[curMonth]} 2569)</span>
         <span class="hchip" style="margin-left:8px">${stLabel(st)}</span></div>
       <div class="htrack"><div class="hfill" style="width:${Math.min(act,100)}%"></div><div class="htmark" style="left:${Math.min(tgt,100)}%"></div></div>
     </div>
@@ -234,10 +241,10 @@ function renderKpis(){
 }
 
 function renderTrend(){
-  const actCum=MONTHS.map((_,i)=>i<=curMonth?DATA.cumA[i]:null);
+  const actCum=MONTHS.map((_,i)=>i<=curMonth?cumW('a',i):null);const tgtCum=MONTHS.map((_,i)=>cumW('t',i));
   document.getElementById('trendDesc').textContent="เส้นทอง=เป้าหมายสะสม, เส้นเขียว=ผลจริงสะสม (ถึงเดือน "+MONTHS[curMonth]+" 2569)";
   const data={labels:MONTHS,datasets:[
-    {label:'เป้าหมายสะสม (%)',data:DATA.cumT,borderColor:'#e3a12a',backgroundColor:'rgba(227,161,42,.14)',borderWidth:2,tension:.3,fill:true,pointRadius:3},
+    {label:'เป้าหมายสะสม (%)',data:tgtCum,borderColor:'#e3a12a',backgroundColor:'rgba(227,161,42,.14)',borderWidth:2,tension:.3,fill:true,pointRadius:3},
     {label:'ผลจริงสะสม (%)',data:actCum,borderColor:'#0b5a8a',backgroundColor:'rgba(11,90,138,.14)',borderWidth:2.5,tension:.3,fill:true,pointRadius:3,spanGaps:false}]};
   if(trendChart){trendChart.data=data;trendChart.update();}
   else trendChart=new Chart(document.getElementById('trend'),{type:'line',data,options:{responsive:true,maintainAspectRatio:false,scales:{y:{min:0,max:100,ticks:{callback:v=>v+'%'}}},plugins:{legend:{position:'bottom'}}}});
@@ -263,13 +270,19 @@ function renderTable(){
     tr.className='actrow';tr.title='คลิกเพื่อดูผลการดำเนินงานรายเดือน';
     tr.innerHTML=`<td class="center">${a.id}</td><td>${a.name} <span class="more">▸ รายละเอียด</span></td>
       <td><span class="w">${a.unit}</span></td>
-      <td class="center">${a.w}</td><td class="center">${t}%</td><td class="center"><b>${av}%</b></td>
+      <td class="center">${a.w}</td><td class="center">${wv(a,'t',curMonth).toFixed(2)}<div class="w">(${t}%)</div></td><td class="center"><b>${wv(a,'a',curMonth).toFixed(2)}</b><div class="w">(${av}%)</div></td>
       <td><div style="display:flex;align-items:center;gap:8px">
         <div class="mini"><i style="width:${Math.min(av,100)}%;background:${C[st]}"></i><div class="tk" style="left:${Math.min(t,100)}%"></div></div>
         <span class="stat" style="background:${C[st]}">${stLabel(st)}</span></div></td>`;
     tr.onclick=()=>openModal(a.aid);
     tb.appendChild(tr);
   });
+  const sw=rows.reduce((s,a)=>s+(+a.w||0),0),st_=rows.reduce((s,a)=>s+wv(a,'t',curMonth),0),sa=rows.reduce((s,a)=>s+wv(a,'a',curMonth),0);
+  const ft=document.createElement('tr');ft.className='totrow';
+  ft.innerHTML=`<td></td><td><b>${curFilter?'รวมเฉพาะกิจกรรมที่กรอง':'รวมทั้งแผน (ถัวเฉลี่ยถ่วงน้ำหนัก)'}</b></td><td></td>
+    <td class="center"><b>${r2(sw)}</b></td><td class="center"><b>${r2(st_).toFixed(2)}%</b></td><td class="center"><b>${r2(sa).toFixed(2)}%</b></td>
+    <td><span class="stat" style="background:${C[statusOf(r2(st_),r2(sa))]}">${stLabel(statusOf(r2(st_),r2(sa)))}</span></td>`;
+  tb.appendChild(ft);
 }
 function clearFilter(){curFilter=null;renderKpis();renderTable();}
 
@@ -281,19 +294,19 @@ function openModal(aid){
     const t=a.t[i],av=(a.a&&a.a[i])||0,st=statusOf(t,av);
     const note=(a.notes&&a.notes[i])||'';const onlyFuture=i>curMonth;
     rows+=`<tr class="${i===curMonth?'curm':''} ${onlyFuture?'future':''}">
-      <td class="mcell">${MONTHS[i]}</td><td class="center">${t}%</td>
-      <td class="center"><span class="dotst" style="background:${C[st]}"></span>${av}%</td>
+      <td class="mcell">${MONTHS[i]}</td><td class="center">${wv(a,'t',i).toFixed(2)} <span class="w">(${t}%)</span></td>
+      <td class="center"><span class="dotst" style="background:${C[st]}"></span>${wv(a,'a',i).toFixed(2)} <span class="w">(${av}%)</span></td>
       <td class="ncell">${note?note.replace(/</g,'&lt;'):'<span class="empty">— ยังไม่มีบันทึก —</span>'}</td></tr>`;
   }
   body.innerHTML=`
     <div class="mhead">
       <div class="mtag">กิจกรรมที่ ${a.id} · ${a.aid}</div>
       <h3>${a.id}. ${a.name}</h3>
-      <div class="msub">ผู้รับผิดชอบ: <b>${a.unit}</b> · ค่าถ่วงน้ำหนัก: <b>${a.w}</b> · ผลจริงสะสม ณ ${MONTHS[curMonth]}: <b>${(a.a&&a.a[curMonth])||0}%</b></div>
+      <div class="msub">ผู้รับผิดชอบ: <b>${a.unit}</b> · ค่าถ่วงน้ำหนัก: <b>${a.w}</b> · ผลจริงสะสม ณ ${MONTHS[curMonth]}: <b>${wv(a,'a',curMonth).toFixed(2)}</b> จาก ${r2((+a.w||0)*100/TW())} คะแนน (${(a.a&&a.a[curMonth])||0}%)</div>
       ${a.out?`<div class="mout">ผลผลิต/ผลลัพธ์ ณ สิ้นปี: ${a.out.replace(/</g,'&lt;')}</div>`:''}
     </div>
     <div class="mtblwrap"><table class="mtbl">
-      <thead><tr><th>เดือน</th><th class="center">เป้าหมาย</th><th class="center">ผลจริง</th><th>สิ่งที่ดำเนินการ (รายไตรมาส)</th></tr></thead>
+      <thead><tr><th>เดือน</th><th class="center">เป้าหมาย (ถ่วงน้ำหนัก)</th><th class="center">ผลจริง (ถ่วงน้ำหนัก)</th><th>สิ่งที่ดำเนินการ (รายไตรมาส)</th></tr></thead>
       <tbody>${rows}</tbody></table></div>
     <div class="mfoot">แถวไฮไลต์ = เดือนปัจจุบัน (${MONTHS[curMonth]}) · เดือนสีจาง = ยังไม่ถึงกำหนด · บันทึก "สิ่งที่ดำเนินการ" สรุปรายไตรมาส (แสดงที่เดือนสุดท้ายของไตรมาส)</div>`;
   m.classList.add('show');

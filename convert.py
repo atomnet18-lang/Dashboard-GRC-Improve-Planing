@@ -47,8 +47,8 @@ def convert(xlsx_path, out_path='data.json'):
         acts.append(dict(id=str(int(idv)),aid='GRC-%02d'%int(idv),name=name,short=short(name),
                          unit=unit,w=w,t=t,a=a,notes=notes,out=out))
     tw=sum(x['w'] for x in acts) or 1
-    cumT=[round(sum(x['w']*x['t'][m] for x in acts)/tw,1) for m in range(12)]
-    cumA=[round(sum(x['w']*x['a'][m] for x in acts)/tw,1) for m in range(12)]
+    cumT=[round(sum(x['w']*x['t'][m] for x in acts)/tw,2) for m in range(12)]
+    cumA=[round(sum(x['w']*x['a'][m] for x in acts)/tw,2) for m in range(12)]
     data=dict(planTitle=planTitle,source=source,updated=updated,curMonth=curMonth,
               nact=len(acts),cumT=cumT,cumA=cumA,acts=acts)
     with open(out_path,'w',encoding='utf-8') as f:
