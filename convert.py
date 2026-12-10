@@ -41,9 +41,7 @@ def convert(xlsx_path, out_path='data.json'):
         out=txt(aw.cell(row,5).value)
         t=[num(aw.cell(row,TCOL+i).value) for i in range(12)]
         a=[num(aw.cell(row,ACOL+i).value) for i in range(12)]
-        q=[txt(aw.cell(row,NCOL+i).value) for i in range(4)]
-        notes=['']*12
-        for qi,idx in zip(range(4),[2,5,8,11]): notes[idx]=q[qi]
+        notes=[txt(aw.cell(row,NCOL+i).value) for i in range(12)]
         acts.append(dict(id=str(int(idv)),aid='GRC-%02d'%int(idv),name=name,short=short(name),
                          unit=unit,w=w,t=t,a=a,notes=notes,out=out))
     tw=sum(x['w'] for x in acts) or 1

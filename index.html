@@ -253,7 +253,7 @@ const APP_HTML=`
       <span><i style="background:var(--idle)"></i> ยังไม่ถึงกำหนด</span>
       <span><i style="background:var(--mea-gold-d)"></i> ขีดทอง = เป้าหมายเดือนนี้</span>
     </div>
-    <div class="note">ข้อมูลแสดงผลอย่างเดียว (read-only) — ปรับปรุงผลการดำเนินงานผ่านไฟล์ Excel แผนปฏิบัติการ GRC · คลิกแถวกิจกรรมเพื่อดูผลการดำเนินงานรายเดือนและบันทึกรายไตรมาส · เลือกเดือนที่มุมขวาบนเพื่อดูย้อนหลัง</div>
+    <div class="note">ข้อมูลแสดงผลอย่างเดียว (read-only) — ปรับปรุงผลการดำเนินงานผ่านไฟล์ Excel แผนปฏิบัติการ GRC · คลิกแถวกิจกรรมเพื่อดูผลการดำเนินงานรายเดือนและบันทึกรายเดือน · เลือกเดือนที่มุมขวาบนเพื่อดูย้อนหลัง</div>
   </div>`;
 
 function statusOf(t,a){if(!t)return'idle';if(a>=t)return'ok';if(t-a<=15)return'warn';return'bad';}
@@ -388,9 +388,9 @@ function openModal(aid){
       ${a.out?`<div class="mout">ผลผลิต/ผลลัพธ์ ณ สิ้นปี: ${a.out.replace(/</g,'&lt;')}</div>`:''}
     </div>
     <div class="mtblwrap"><table class="mtbl">
-      <thead><tr><th>เดือน</th><th class="center">เป้าหมาย (%)</th><th class="center">ผลจริง (%)</th><th class="center">เป้าหมาย<br><small>ถ่วงน้ำหนัก</small></th><th class="center">ผลจริง<br><small>ถ่วงน้ำหนัก</small></th><th>สิ่งที่ดำเนินการ (รายไตรมาส)</th></tr></thead>
+      <thead><tr><th>เดือน</th><th class="center">เป้าหมาย (%)</th><th class="center">ผลจริง (%)</th><th class="center">เป้าหมาย<br><small>ถ่วงน้ำหนัก</small></th><th class="center">ผลจริง<br><small>ถ่วงน้ำหนัก</small></th><th>สิ่งที่ดำเนินการ (รายเดือน)</th></tr></thead>
       <tbody>${rows}</tbody></table></div>
-    <div class="mfoot">แถวไฮไลต์ = เดือนปัจจุบัน (${MONTHS[curMonth]}) · เดือนสีจาง = ยังไม่ถึงกำหนด · บันทึก "สิ่งที่ดำเนินการ" สรุปรายไตรมาส (แสดงที่เดือนสุดท้ายของไตรมาส)</div>`;
+    <div class="mfoot">แถวไฮไลต์ = เดือนปัจจุบัน (${MONTHS[curMonth]}) · เดือนสีจาง = ยังไม่ถึงกำหนด · บันทึก "สิ่งที่ดำเนินการ" รายเดือน</div>`;
   m.classList.add('show');
 }
 function closeModal(){document.getElementById('modal').classList.remove('show');}
